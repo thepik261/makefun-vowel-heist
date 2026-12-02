@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vowel Heist — Buy the Vowels Back</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="app">
+  <header class="brand">
+    <div class="brand-mark" aria-hidden="true">◆</div>
+    <div>
+      <h1>Vowel Heist</h1>
+      <p class="tagline">The vowels have been stolen. Buy them back, one letter at a time.</p>
+    </div>
+  </header>
+
+  <!-- Start screen: rules, controls and the twist, all on one panel. -->
+  <section id="screen-start" class="screen">
+    <div class="panel howto">
+      <h2>How to Play</h2>
+      <ol>
+        <li><strong>The heist:</strong> every word lost its vowels. Consonants stay; vowels are blanks. <span class="example">C _ M P _ T _ R</span></li>
+        <li><strong>Buy them back:</strong> click a vowel tile <strong>A E I O U</strong> or press its key. The next empty blank takes your vowel.</li>
+        <li><strong>Right vowel:</strong> the blank fills green, <strong>+10 points</strong>. <strong>Wrong vowel:</strong> it shakes red and costs <strong>1 token</strong>.</li>
+        <li><strong>Your purse:</strong> each round starts with 12 tokens plus leftovers (max 16). Finish the word and every leftover token is worth <strong>+10 bonus</strong>, plus a streak bonus.</li>
+        <li><strong>Hint:</strong> reveals the next vowel for <strong>2 tokens</strong>. Run out of tokens and the round is lost — the word escapes.</li>
+        <li><strong>8 rounds</strong>, from short words to long ones. Solve as many as you can and beat your best streak.</li>
+      </ol>
+      <p class="controls"><strong>Controls:</strong> mouse — click the vowel tiles and buttons. Keyboard — press <kbd>A</kbd> <kbd>E</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>U</kbd> to guess, <kbd>H</kbd> for a hint, <kbd>Enter</kbd> for the next word.</p>
+      <p class="twist"><strong>The twist:</strong> vowels are currency. Every guess spends the purse, so a wild guess is a gamble — and a saved token is worth more than a lucky one.</p>
+      <button id="btn-start" class="big-btn" type="button">Start the Heist</button>
+    </div>
+  </section>
+
+  <!-- Play screen: clue, word skeleton, vowel tiles, HUD. -->
+  <section id="screen-play" class="screen" hidden>
+    <div class="hud">
+      <div class="hud-item"><span class="hud-label">Round</span><span id="hud-round" class="hud-value">1 / 8</span></div>
+      <div class="hud-item"><span class="hud-label">Score</span><span id="hud-score" class="hud-value">0</span></div>
+      <div class="hud-item tokens"><span class="hud-label">Tokens</span><span id="hud-tokens" class="hud-value">● 12</span></div>
+      <div class="hud-item"><span class="hud-label">Streak</span><span id="hud-streak" class="hud-value">0</span></div>
+    </div>
+    <div class="panel play-panel">
+      <p class="clue-label">Clue</p>
+      <p id="clue" class="clue">A machine that computes</p>
+      <div id="word" class="word" aria-live="polite"></div>
+      <p id="message" class="message" role="status">Buy the vowels back — click a vowel tile or press its key.</p>
+      <div id="tiles" class="tiles" role="group" aria-label="Vowel tiles"></div>
+      <div class="actions">
+        <button id="btn-hint" class="btn" type="button">Hint — 2 tokens <span class="key">H</span></button>
+        <button id="btn-next" class="btn gold" type="button" hidden>Next word <span class="key">Enter</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- End screen: totals and restart. -->
+  <section id="screen-end" class="screen" hidden>
+    <div class="panel end-panel">
+      <h2 id="end-title">The Vault Is Closed</h2>
+      <p id="end-line" class="end-line">You cracked 6 of 8 words.</p>
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Final score</span><span id="end-score" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Words solved</span><span id="end-solved" class="stat-value">0 / 8</span></div>
+        <div class="stat"><span class="stat-label">Best streak</span><span id="end-streak" class="stat-value">0</span></div>
+      </div>
+      <button id="btn-again" class="big-btn" type="button">Play Again</button>
+      <p class="end-note">Every vowel returned to its rightful word. The crew thanks you.</p>
+    </div>
+  </section>
+
+  <footer class="foot">Vowel Heist — a word game about vowels as currency. No network, no install, just play.</footer>
+</main>
+<p id="status" class="sr-only" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
