@@ -2,32 +2,47 @@
 // screenshots (?shot=start, ?shot=play, ?shot=end). Each one is a real render
 // of the game UI — the same screens a player sees — staged at one moment.
 import { WORDS } from './words.js';
-import { guessVowel, newGame, startRound } from './state.js';
+import { forge, guessVowel, newGame, startRound } from './state.js';
 
-/** A round in progress: COMPUTER half-solved, one wrong guess showing red. */
+/**
+ * A round in progress, Heist II: COMPUTER half-solved with one wrong guess
+ * showing red, the Forge open with the next fusion picked — SUNFLOWER
+ * already forged, RAIN + BOW ready to fuse.
+ */
 export function shotPlay() {
-  const game = newGame();
-  game.deck[2] = WORDS.find((w) => w.word === 'COMPUTER');
-  game.roundIndex = 2;
-  game.score = 120;
+  const game = newGame(1);
+  game.deck[3] = WORDS.find((w) => w.word === 'COMPUTER');
+  game.roundIndex = 3;
+  game.score = 130;
   game.streak = 2;
   game.bestStreak = 2;
+  game.combo = 1;
+  game.bestCombo = 2;
+  game.vault = ['SUN', 'FLOWER', 'RAIN', 'BOW'];
   startRound(game);
-  guessVowel(game, 'O'); // correct: fills the first blank, +10 (score 120 → 130)
-  guessVowel(game, 'A'); // wrong: shakes red, costs 1 token
+  forge(game, 'SUN', 'FLOWER'); // +150 points, +3 tokens, SUNFLOWER forged
+  guessVowel(game, 'O'); // correct: fills the first blank, +20 at combo ×2
+  guessVowel(game, 'A'); // wrong: shakes red, costs 1 token, combo resets
   game.round.tokens = 9; // stage a mid-round purse for the screenshot
-  return game;
+  return {
+    game,
+    forgeOpen: true,
+    forgeSelected: ['RAIN', 'BOW'],
+  };
 }
 
-/** The end screen after 8 rounds: a solid run, 6 of 8 words cracked. */
+/** The end screen after 8 rounds: a strong run, 7 of 8 words, 2 forged. */
 export function shotEnd() {
-  const game = newGame();
-  game.score = 540;
-  game.solved = 6;
+  const game = newGame(1);
+  game.score = 740;
+  game.solved = 7;
   game.streak = 0;
   game.bestStreak = 4;
+  game.combo = 0;
+  game.bestCombo = 3;
+  game.forged = ['SUNFLOWER', 'RAINBOW'];
   game.over = true;
-  return game;
+  return { game, forgeOpen: false, forgeSelected: [] };
 }
 
 /** Pick a preset from the ?shot= query, or null for normal play. */

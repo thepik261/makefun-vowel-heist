@@ -18,6 +18,11 @@ export const WORDS = [
   { word: 'KING', clue: 'He wears a crown and rules a kingdom', tier: 1 },
   { word: 'SHIP', clue: 'A large boat that crosses the sea', tier: 1 },
   { word: 'SONG', clue: 'Music you can sing along to', tier: 1 },
+  { word: 'SUN', clue: 'It rises in the east and sets in the west', tier: 1 },
+  { word: 'BOW', clue: 'A ribbon tied in a loop — or a bow that shoots arrows', tier: 1 },
+  { word: 'KEY', clue: 'It unlocks a door', tier: 1 },
+  { word: 'BACK', clue: 'The opposite of front', tier: 1 },
+  { word: 'PACK', clue: 'A bag — or to fill a suitcase', tier: 1 },
   // Tier 2: 6-7 letters, rounds 3-5
   { word: 'BRIDGE', clue: 'It spans a river so you can cross', tier: 2 },
   { word: 'CASTLE', clue: "A king's stone fortress with towers", tier: 2 },
@@ -33,6 +38,9 @@ export const WORDS = [
   { word: 'WINTER', clue: 'The coldest season, with snow', tier: 2 },
   { word: 'DRAGON', clue: 'A fire-breathing beast of legend', tier: 2 },
   { word: 'RAINBOW', clue: 'Colours arched across the sky after rain', tier: 2 },
+  { word: 'FLOWER', clue: 'A bloom with petals that opens to the sun', tier: 2 },
+  { word: 'WORKS', clue: "A factory's output — or it functions", tier: 2 },
+  { word: 'BOARD', clue: 'A flat piece of wood — or to get on a train', tier: 2 },
   // Tier 3: 8+ letters, rounds 6-8
   { word: 'COMPUTER', clue: 'A machine that computes', tier: 3 },
   { word: 'ELEPHANT', clue: 'The largest land animal, with a trunk', tier: 3 },
@@ -49,6 +57,25 @@ export const WORDS = [
 ];
 
 export const VOWELS = ['A', 'E', 'I', 'O', 'U'];
+
+// The Forge: two rescued words fuse into a compound word. Every part is a
+// playable round word (it has vowels), and every compound is a real word.
+export const COMPOUNDS = [
+  { parts: ['SUN', 'FLOWER'], word: 'SUNFLOWER' },
+  { parts: ['RAIN', 'BOW'], word: 'RAINBOW' },
+  { parts: ['FIRE', 'WORKS'], word: 'FIREWORKS' },
+  { parts: ['KEY', 'BOARD'], word: 'KEYBOARD' },
+  { parts: ['BACK', 'PACK'], word: 'BACKPACK' },
+  { parts: ['STAR', 'FISH'], word: 'STARFISH' },
+];
+
+/** The compound two words fuse into, or null when they do not fuse. */
+export function findRecipe(a, b) {
+  if (a === b) return null;
+  return COMPOUNDS.find((c) =>
+    (c.parts[0] === a && c.parts[1] === b) ||
+    (c.parts[0] === b && c.parts[1] === a)) ?? null;
+}
 
 /** True when the letter is a vowel (the only letters the heist hides). */
 export function isVowel(letter) {

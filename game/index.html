@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vowel Heist — Buy the Vowels Back</title>
+<title>Vowel Heist: Forge — Buy the Vowels Back, Fuse the Words</title>
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -11,8 +11,8 @@
   <header class="brand">
     <div class="brand-mark" aria-hidden="true">◆</div>
     <div>
-      <h1>Vowel Heist</h1>
-      <p class="tagline">The vowels have been stolen. Buy them back, one letter at a time.</p>
+      <h1>Vowel Heist: Forge</h1>
+      <p class="tagline">The vowels have been stolen. Buy them back — then forge the rescued words into gold.</p>
     </div>
   </header>
 
@@ -23,13 +23,15 @@
       <ol>
         <li><strong>The heist:</strong> every word lost its vowels. Consonants stay; vowels are blanks. <span class="example">C _ M P _ T _ R</span></li>
         <li><strong>Buy them back:</strong> click a vowel tile <strong>A E I O U</strong> or press its key. The next empty blank takes your vowel.</li>
-        <li><strong>Right vowel:</strong> the blank fills green, <strong>+10 points</strong>. <strong>Wrong vowel:</strong> it shakes red and costs <strong>1 token</strong>.</li>
+        <li><strong>Right vowel:</strong> the blank fills green, <strong>+10 points × your combo</strong>. <strong>Wrong vowel:</strong> it shakes red, costs <strong>1 token</strong>, and resets the combo.</li>
+        <li><strong>Combo:</strong> solve a word with no wrong guess and no hint — a <strong>clean solve</strong> — and the combo climbs to <strong>×2, then ×3</strong>. Every vowel after that pays double or triple.</li>
+        <li><strong>The Forge:</strong> every cracked word joins your <strong>Vault</strong>. Fuse two vault words into a compound — <span class="example">SUN + FLOWER = SUNFLOWER</span> — for <strong>+150 points and +3 tokens</strong>. A wrong fuse fizzles (−10); the words stay.</li>
         <li><strong>Your purse:</strong> each round starts with 12 tokens plus leftovers (max 16). Finish the word and every leftover token is worth <strong>+10 bonus</strong>, plus a streak bonus.</li>
-        <li><strong>Hint:</strong> reveals the next vowel for <strong>2 tokens</strong>. Run out of tokens and the round is lost — the word escapes.</li>
-        <li><strong>8 rounds</strong>, from short words to long ones. Solve as many as you can and beat your best streak.</li>
+        <li><strong>Hint:</strong> reveals the next vowel for <strong>2 tokens</strong> and breaks the combo. Run out of tokens and the round is lost — the word escapes.</li>
+        <li><strong>8 rounds in 3 heists</strong> — short words, then medium, then long. Known fusions: <strong>SUNFLOWER · RAINBOW · FIREWORKS · KEYBOARD · BACKPACK · STARFISH</strong>.</li>
       </ol>
-      <p class="controls"><strong>Controls:</strong> mouse — click the vowel tiles and buttons. Keyboard — press <kbd>A</kbd> <kbd>E</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>U</kbd> to guess, <kbd>H</kbd> for a hint, <kbd>Enter</kbd> for the next word.</p>
-      <p class="twist"><strong>The twist:</strong> vowels are currency. Every guess spends the purse, so a wild guess is a gamble — and a saved token is worth more than a lucky one.</p>
+      <p class="controls"><strong>Controls:</strong> mouse — click the vowel tiles, vault words and buttons. Keyboard — press <kbd>A</kbd> <kbd>E</kbd> <kbd>I</kbd> <kbd>O</kbd> <kbd>U</kbd> to guess, <kbd>H</kbd> for a hint, <kbd>F</kbd> to open the Forge, <kbd>1</kbd>–<kbd>9</kbd> to pick vault words, <kbd>Enter</kbd> for the next word.</p>
+      <p class="twist"><strong>The twist:</strong> vowels are currency — and rescued words are raw material. Spend tokens to buy vowels back, save them to finish rich, and gamble vault words in the Forge: a compound pays far more than its parts ever could.</p>
       <button id="btn-start" class="big-btn" type="button">Start the Heist</button>
     </div>
   </section>
@@ -40,9 +42,11 @@
       <div class="hud-item"><span class="hud-label">Round</span><span id="hud-round" class="hud-value">1 / 8</span></div>
       <div class="hud-item"><span class="hud-label">Score</span><span id="hud-score" class="hud-value">0</span></div>
       <div class="hud-item tokens"><span class="hud-label">Tokens</span><span id="hud-tokens" class="hud-value">● 12</span></div>
-      <div class="hud-item"><span class="hud-label">Streak</span><span id="hud-streak" class="hud-value">0</span></div>
+      <div class="hud-item combo"><span class="hud-label">Combo</span><span id="hud-combo" class="hud-value">×1</span></div>
+      <div class="hud-item"><span class="hud-label">Vault</span><span id="hud-vault" class="hud-value">0</span></div>
     </div>
     <div class="panel play-panel">
+      <p id="heist-label" class="heist-label">Heist I — The Petty Cash</p>
       <p class="clue-label">Clue</p>
       <p id="clue" class="clue">A machine that computes</p>
       <div id="word" class="word" aria-live="polite"></div>
@@ -50,7 +54,22 @@
       <div id="tiles" class="tiles" role="group" aria-label="Vowel tiles"></div>
       <div class="actions">
         <button id="btn-hint" class="btn" type="button">Hint — 2 tokens <span class="key">H</span></button>
+        <button id="btn-forge" class="btn gold" type="button">Open the Forge <span class="key">F</span></button>
         <button id="btn-next" class="btn gold" type="button" hidden>Next word <span class="key">Enter</span></button>
+      </div>
+      <div class="vault-block">
+        <p class="vault-label">Vault — cracked words, ready to forge</p>
+        <div id="vault-row" class="vault-row"></div>
+      </div>
+      <div id="forge-panel" class="forge-panel" hidden>
+        <h3>The Forge</h3>
+        <p class="forge-note">Pick two vault words — a known fusion pays <strong>+150 points and +3 tokens</strong>; a wrong fuse fizzles (−10). Fusions: <strong>SUNFLOWER · RAINBOW · FIREWORKS · KEYBOARD · BACKPACK · STARFISH</strong>.</p>
+        <div id="forge-vault" class="vault-row"></div>
+        <p id="forge-banner" class="forge-banner" hidden></p>
+        <div class="actions">
+          <button id="btn-fuse" class="btn gold" type="button" disabled>Pick two words to fuse</button>
+          <button id="btn-forge-close" class="btn" type="button">Close the Forge</button>
+        </div>
       </div>
     </div>
   </section>
@@ -63,14 +82,16 @@
       <div class="stats">
         <div class="stat"><span class="stat-label">Final score</span><span id="end-score" class="stat-value">0</span></div>
         <div class="stat"><span class="stat-label">Words solved</span><span id="end-solved" class="stat-value">0 / 8</span></div>
-        <div class="stat"><span class="stat-label">Best streak</span><span id="end-streak" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Compounds forged</span><span id="end-forged" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Best combo</span><span id="end-combo" class="stat-value">×1</span></div>
       </div>
+      <p id="end-forge-list" class="end-forge-list"></p>
       <button id="btn-again" class="big-btn" type="button">Play Again</button>
       <p class="end-note">Every vowel returned to its rightful word. The crew thanks you.</p>
     </div>
   </section>
 
-  <footer class="foot">Vowel Heist — a word game about vowels as currency. No network, no install, just play.</footer>
+  <footer class="foot">Vowel Heist: Forge — buy the vowels back, fuse the words into gold. No network, no install, just play.</footer>
 </main>
 <p id="status" class="sr-only" role="status" aria-live="polite"></p>
 <script type="module" src="./src/main.js"></script>
